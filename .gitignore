@@ -1,9 +1,30 @@
-# Dependencies
-node_modules/
 
-# Build output
-dist/
-dist-ssr/
+# Frontend dependencies
+frontend/node_modules/
+
+# Frontend build output
+frontend/dist/
+frontend/dist-ssr/
+
+# Backend virtual environment
+backend/.venv/
+venv/
+.venv/
+
+# Python cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Model and generated data (if not intended for Git)
+# Uncomment if these files should remain local:
+# backend/data/raw/
+# backend/data/processed/
 
 # Local environment files
 .env
@@ -17,12 +38,12 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Editor & OS files
+# Editor and OS files
 .vscode/*
 !.vscode/extensions.json
 .idea/
 .DS_Store
 Thumbs.db
 
-# Misc
+# Miscellaneous
 *.local
