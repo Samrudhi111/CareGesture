@@ -24,6 +24,17 @@ function useStore() {
     requestService.list().then(setRequests)
   }, [])
 
+  // Keep open tabs of the same browser in step (patient tab and caregiver tab).
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === 'cg-requests-v2') requestService.reload().then(setRequests)
+      if (event.key === KEYS.beds) setBeds(loadStored(KEYS.beds, sampleBeds))
+      if (event.key === KEYS.notifications) setNotifications(loadStored(KEYS.notifications, sampleNotifications))
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+
   useEffect(() => saveStored(KEYS.beds, beds), [beds])
   useEffect(() => saveStored(KEYS.handovers, handovers), [handovers])
   useEffect(() => saveStored(KEYS.notifications, notifications), [notifications])

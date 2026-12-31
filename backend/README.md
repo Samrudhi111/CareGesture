@@ -1,4 +1,4 @@
-# CareGesture backend (stage 1): hand gesture recognition
+# CareGesture backend: hand gesture recognition and API
 
 Prototype only. These gestures are not clinically validated and this is not a nurse-call system.
 
@@ -88,7 +88,7 @@ repeating. The same request within 30 s is suppressed. These defaults come from 
 and are not medically validated.
 
 ## 10. Limitations
-- No model exists until you collect data; no accuracy has been measured.
+- S03 held-out accuracy is 91.9% (247 frames). The person (P01) is also in training, so this does not measure new users.
 - A classifier must pick one of six classes, so a random hand shape can score high. Better Neutral data helps.
 - Single frames only; motion is not recognised.
 - If two hands are visible, the larger one is used, which may be a caregiver's.
@@ -96,10 +96,82 @@ and are not medically validated.
 - Cooldown resets when the program restarts.
 - Only load model files you trained yourself.
 
-## 11. Future React/FastAPI integration (not built)
-- FastAPI wraps one `Predictor` per bed/camera; React sends landmarks or frames over WebSocket.
-- `POST /requests` replaces the local-storage `create()` in the frontend, using
-  `gesture`, `confidence` (0-1), `bedId`; the server should also enforce duplicate suppression.
-- `GET/PUT /gesture-config` supplies threshold, stability frames and inactive gestures
-  (the demo does not read the admin settings today).
-- The frontend's Gesture Station stays in simulation mode until then.
+## 11. FastAPI (Stage 5)
+    app/main.py                     application, CORS, startup model loading
+    app/config.py                   environment settings
+    app/api/                        health.py, ml.py, requests.py (routes)
+    app/schemas/                    request and response contracts
+    app/services/ml_service.py      connects routes to caregesture
+    app/services/prediction_session.py  one Predictor and lock per session
+    app/core/                       model loading and error handling
+
+The model is loaded once from `artifacts/gesture_model.joblib` and checked (feature version, six
+classes, 63 inputs, scikit-learn version). If a check fails, health and predict return 503.
+
+### Run (Windows PowerShell)
+    cd backend
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install -r requirements.txt
+    python -m uvicorn app.main:app --reload
+    python -m pytest
+Swagger UI: http://127.0.0.1:8000/docs (needs internet for its scripts).
+Settings: copy `.env.example` to `.env`, then add `--env-file .env`.
+
+### Endpoints
+| Method and path | Body | Result |
+|---|---|---|
+| GET /api/health | - | 200 ready, 503 not ready |
+| GET /api/ml/status | - | model and settings |
+| GET /api/ml/gestures | - | six classes |
+| POST /api/ml/predict | session_id, features[63], feature_version (optional) | prediction |
+| POST /api/ml/no-hand | session_id | restarts the count |
+| POST /api/ml/reset | session_id | restarts the count, keeps cooldown |
+| POST, GET /api/requests; PATCH /api/requests/{id}/status | see Swagger | 501 until Stage 7 |
+
+Predict response:
+
+    {"hand_detected": true, "gesture": "Water", "confidence": 0.94,
+     "status": "Accepted", "request": "Patient requests water", "request_accepted": true}
+
+Errors: `{"error": {"code": "...", "message": "...", "details": []}}` with 422 invalid input,
+429 session limit, 503 model unavailable, 501 not implemented, 500 unexpected.
+
+### Sessions
+- One call is one frame. Send one at a time per session; about 10 per second is suggested.
+- A gap over 2 s restarts the count.
+- Idle sessions expire after 15 minutes; at most 200 exist.
+- State is in memory: restarting (including `--reload`) clears cooldowns. Use ONE worker.
+  Several workers or servers need a shared store such as Redis with per-session locking.
+- No authentication or rate limiting. Keep it on 127.0.0.1; add both, plus HTTPS, before any
+  networked use. A session ID is not a credential.
+
+## 12. Stage 6: React connection (built; see ../README.md)
+Design notes that the implementation follows:
+Browser webcam -> MediaPipe tasks-vision HandLandmarker -> features -> POST /api/ml/predict.
+
+    function extractFeatures(landmarks, width, height, handedness) {
+      if (!landmarks || landmarks.length !== 21) return null
+      const pts = landmarks.map(p => [p.x * width, p.y * height, p.z * width])
+      const rel = pts.map(p => p.map((v, i) => v - pts[0][i]))
+      const scale = Math.hypot(...rel[9])
+      if (!(scale >= 1e-6)) return null
+      const mirror = handedness === 'Left' ? -1 : 1
+      return rel.flatMap(([x, y, z]) => [(x / scale) * mirror, y / scale, z / scale])
+    }
+
+Requirements: the same `hand_landmarker.task`; `landmarks` (not `worldLandmarks`);
+`videoWidth`/`videoHeight`; an unmirrored input frame (mirror with CSS only);
+`handedness[i][0].categoryName`; `numHands: 2`, keeping the largest hand by wrist-to-landmark-9
+distance. This arithmetic matched Python on 200 random inputs. Whether the JavaScript DETECTOR
+returns the same landmarks as Python's is NOT verified: compare both on the same images first.
+Fallback: send frames to a new endpoint using `HandDetector`, processed in memory and never saved.
+
+Files to connect:
+- `pages/caregiver/GestureStation.tsx`: replace `simulateDetection` with API results; create a
+  request only when `request_accepted` is true, using `gesture` and `confidence` (0-1).
+- `pages/patient/Patient.tsx`: add the camera and consent; keep manual buttons.
+- `context/DataContext.tsx` `create()`: keep as the single entry point. Its `settings.threshold`
+  is 0-100 and admin settings do not reach the API yet.
+- `services/requestService.ts`: stays on local storage until Stage 7. Its timeline text says
+  "Simulated" for gesture requests and should change then.
+- `context/AuthContext.tsx`: demo login only; real authentication is needed before deployment.

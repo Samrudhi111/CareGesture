@@ -14,6 +14,12 @@ export const requestService = {
     return [...store]
   },
 
+  /** Re-read after another tab of this browser changed the stored requests. */
+  async reload(): Promise<CareRequest[]> {
+    store = loadStored<CareRequest[]>(REQ_KEY, store)
+    return [...store]
+  },
+
   async addNote(id: string, text: string, by: string): Promise<CareRequest[]> {
     const now = new Date().toISOString()
     store = store.map((r) =>
@@ -78,7 +84,7 @@ export const requestService = {
           by,
           detail:
             data.source === 'Gesture' && data.confidence !== null
-              ? `Simulated ${data.requestType} gesture (${Math.round(data.confidence * 100)}%)`
+              ? `${data.requestType} gesture recognised (${Math.round(data.confidence * 100)}%)`
               : data.note || 'Manual request submitted',
         },
       ],

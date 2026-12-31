@@ -3,6 +3,18 @@ __pycache__/
 .pytest_cache/
 data/raw/*.csv
 data/processed/*
+# Ignore generated artifacts by default
 artifacts/*
-models/*.task
+
+# Keep required trained model and evaluation files
+!artifacts/gesture_model.joblib
+!artifacts/metadata.json
+!artifacts/confusion_matrix.png
+!artifacts/confusion_holdout.png
+
+# Ignore downloaded model files by default
+models/*
+
+# Keep required MediaPipe hand landmark model
+!models/hand_landmarker.task
 !**/.gitkeep

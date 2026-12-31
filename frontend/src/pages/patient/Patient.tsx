@@ -25,6 +25,7 @@ import { formatTimeOnly, isRequestOpen } from '../../utils/format'
 import HandIllustration from '../../components/gestures/HandIllustration'
 import BrandLogo from '../../components/common/BrandLogo'
 import { ConfirmDialog } from '../../components/common/Modal'
+import GestureCamera from '../../components/patient/GestureCamera'
 
 const friendlyStatus: Record<Status, { label: string; headline: (type: string) => string }> = {
   Pending: {
@@ -100,7 +101,7 @@ export default function Patient() {
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const openRequests = myRequests.filter(isRequestOpen)
 
-  const cameraReady = bed.camera === 'Connected' || bed.camera === 'Low Light'
+  const cameraAllowed = bed.recognition && bed.commPreference !== 'Manual Only'
   const activeGestures = gestureDefinitions.filter((g) => g.isRequest && !off.includes(g.id))
 
   const cardClass = highContrast
@@ -314,8 +315,8 @@ export default function Patient() {
                   : 'bg-[#E8F1EF] text-[#255D54]'
               }`}
             >
-              {cameraReady ? <Camera size={18} /> : <CameraOff size={18} />}
-              {cameraReady ? 'Demo camera status: Ready (tap buttons below)' : 'Camera unavailable — please tap to ask'}
+              {cameraAllowed ? <Camera size={18} /> : <CameraOff size={18} />}
+              {cameraAllowed ? 'Gestures available — buttons always work' : 'Touch buttons only — tap to ask'}
             </div>
           </div>
 
@@ -476,6 +477,8 @@ export default function Patient() {
                 })}
               </div>
             </section>
+
+            <GestureCamera key={bed.id} bed={bed} className={cardClass} />
 
             {/* Current active requests right on the home view */}
             <section className="space-y-3">

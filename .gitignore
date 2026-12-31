@@ -47,3 +47,6 @@ Thumbs.db
 
 # Miscellaneous
 *.local
+
+# Copied at dev/build time by scripts/copy-mediapipe.mjs
+frontend/public/mediapipe/

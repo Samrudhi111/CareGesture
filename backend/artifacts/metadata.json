@@ -1,0 +1,202 @@
+{
+  "model_name": "RandomForest",
+  "labels": [
+    "Assistance",
+    "Water",
+    "Food",
+    "Comfort",
+    "Discomfort",
+    "Neutral"
+  ],
+  "feature_version": "wrist-palm-v1",
+  "trained_at": "2026-12-31T07:18:43.389222+00:00",
+  "libraries": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.4",
+    "joblib": "1.6.0"
+  },
+  "split": "session-wise, 3 groups",
+  "samples": 777,
+  "metrics": {
+    "KNN": {
+      "Assistance": {
+        "precision": 0.9838709677419355,
+        "recall": 0.9606299212598425,
+        "f1-score": 0.9721115537848606,
+        "support": 127.0
+      },
+      "Water": {
+        "precision": 0.9428571428571428,
+        "recall": 0.9565217391304348,
+        "f1-score": 0.9496402877697842,
+        "support": 138.0
+      },
+      "Food": {
+        "precision": 0.9133858267716536,
+        "recall": 0.9133858267716536,
+        "f1-score": 0.9133858267716536,
+        "support": 127.0
+      },
+      "Comfort": {
+        "precision": 0.9197080291970803,
+        "recall": 0.9692307692307692,
+        "f1-score": 0.9438202247191011,
+        "support": 130.0
+      },
+      "Discomfort": {
+        "precision": 0.9312977099236641,
+        "recall": 0.9682539682539683,
+        "f1-score": 0.9494163424124513,
+        "support": 126.0
+      },
+      "Neutral": {
+        "precision": 0.864406779661017,
+        "recall": 0.7906976744186046,
+        "f1-score": 0.8259109311740891,
+        "support": 129.0
+      },
+      "accuracy": 0.9266409266409267,
+      "macro avg": {
+        "precision": 0.9259210760254156,
+        "recall": 0.9264533165108788,
+        "f1-score": 0.9257141944386568,
+        "support": 777.0
+      },
+      "weighted avg": {
+        "precision": 0.9259715938735968,
+        "recall": 0.9266409266409267,
+        "f1-score": 0.9258354253820041,
+        "support": 777.0
+      }
+    },
+    "SVM": {
+      "Assistance": {
+        "precision": 0.9612403100775194,
+        "recall": 0.9763779527559056,
+        "f1-score": 0.96875,
+        "support": 127.0
+      },
+      "Water": {
+        "precision": 0.9923076923076923,
+        "recall": 0.9347826086956522,
+        "f1-score": 0.9626865671641791,
+        "support": 138.0
+      },
+      "Food": {
+        "precision": 0.8934426229508197,
+        "recall": 0.8582677165354331,
+        "f1-score": 0.8755020080321285,
+        "support": 127.0
+      },
+      "Comfort": {
+        "precision": 1.0,
+        "recall": 0.9846153846153847,
+        "f1-score": 0.9922480620155039,
+        "support": 130.0
+      },
+      "Discomfort": {
+        "precision": 0.9568965517241379,
+        "recall": 0.8809523809523809,
+        "f1-score": 0.9173553719008265,
+        "support": 126.0
+      },
+      "Neutral": {
+        "precision": 0.7368421052631579,
+        "recall": 0.8682170542635659,
+        "f1-score": 0.797153024911032,
+        "support": 129.0
+      },
+      "accuracy": 0.9176319176319176,
+      "macro avg": {
+        "precision": 0.923454880387221,
+        "recall": 0.9172021829697204,
+        "f1-score": 0.9189491723372784,
+        "support": 777.0
+      },
+      "weighted avg": {
+        "precision": 0.9242017903851344,
+        "recall": 0.9176319176319176,
+        "f1-score": 0.9195399181773228,
+        "support": 777.0
+      }
+    },
+    "RandomForest": {
+      "Assistance": {
+        "precision": 0.9761904761904762,
+        "recall": 0.968503937007874,
+        "f1-score": 0.9723320158102767,
+        "support": 127.0
+      },
+      "Water": {
+        "precision": 0.9776119402985075,
+        "recall": 0.9492753623188406,
+        "f1-score": 0.9632352941176471,
+        "support": 138.0
+      },
+      "Food": {
+        "precision": 0.936,
+        "recall": 0.9212598425196851,
+        "f1-score": 0.9285714285714286,
+        "support": 127.0
+      },
+      "Comfort": {
+        "precision": 0.9767441860465116,
+        "recall": 0.9692307692307692,
+        "f1-score": 0.972972972972973,
+        "support": 130.0
+      },
+      "Discomfort": {
+        "precision": 0.963963963963964,
+        "recall": 0.8492063492063492,
+        "f1-score": 0.9029535864978903,
+        "support": 126.0
+      },
+      "Neutral": {
+        "precision": 0.756578947368421,
+        "recall": 0.8914728682170543,
+        "f1-score": 0.8185053380782918,
+        "support": 129.0
+      },
+      "accuracy": 0.9253539253539254,
+      "macro avg": {
+        "precision": 0.9311815856446467,
+        "recall": 0.9248248547500953,
+        "f1-score": 0.9264284393414179,
+        "support": 777.0
+      },
+      "weighted avg": {
+        "precision": 0.9315231996054271,
+        "recall": 0.9253539253539254,
+        "f1-score": 0.9268816409549964,
+        "support": 777.0
+      }
+    }
+  },
+  "most_confused": [
+    [
+      "Discomfort",
+      "Neutral",
+      17
+    ],
+    [
+      "Food",
+      "Neutral",
+      10
+    ],
+    [
+      "Neutral",
+      "Food",
+      7
+    ],
+    [
+      "Water",
+      "Neutral",
+      5
+    ],
+    [
+      "Comfort",
+      "Neutral",
+      4
+    ]
+  ]
+}

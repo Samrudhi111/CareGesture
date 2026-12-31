@@ -1,6 +1,7 @@
 """Interactive sample collection. Saves landmark numbers only, never images."""
 import argparse
 import time
+from pathlib import Path
 from collections import Counter
 
 from . import config, dataset
@@ -23,14 +24,20 @@ def ask(prompt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--camera", type=int, default=0)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=config.DATA_CSV,
+        help="CSV file where collected samples will be saved"
+    )
     args = parser.parse_args()
     if input("Has this participant consented? (yes/no): ").strip().lower() != "yes":
         return
     participant, session = ask("Participant ID (e.g. P01): "), ask("Session ID (e.g. S01): ")
 
     counts = Counter()
-    if config.DATA_CSV.exists():
-        old = dataset.load_dataset(config.DATA_CSV)
+    if args.output.exists():
+        old = dataset.load_dataset(args.output)
         mine = old[(old.participant_id == participant) & (old.session_id == session)]
         counts.update(mine.label)
 
@@ -42,7 +49,7 @@ def main():
                 features = extract_features(*hand)
                 draw_hand(frame, hand[0])
                 if recording and features is not None and time.monotonic() - last >= INTERVAL:
-                    dataset.append_sample(config.DATA_CSV, participant, session, label, features)
+                    dataset.append_sample(args.output, participant, session, label, features)
                     counts[label] += 1
                     last = time.monotonic()
             key = show("CareGesture - collect", frame, [
